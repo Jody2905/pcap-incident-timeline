@@ -70,7 +70,7 @@ The full experiment uses 5 seeds × 4 attack versions × 3 profiles (60 analyses
 | baselined | encrypted | 7.0 of 7 | 0.0 | 5 of 5 |
 | baselined | evasive | 7.0 of 7 | 0.0 | 5 of 5 |
 | baselined | adaptive | 0.0 of 7 | 0.0 | 0 of 5 |
-| correlated | plaintext | 7.0 of 7 | 0.2 | 5 of 5 |
+| correlated | plaintext | 7.0 of 7 | 0.4 | 5 of 5 |
 | correlated | encrypted | 7.0 of 7 | 0.0 | 5 of 5 |
 | correlated | evasive | 7.0 of 7 | 0.0 | 5 of 5 |
 | correlated | adaptive | 3.4 of 7 | 0.0 | 5 of 5 |
@@ -110,7 +110,9 @@ Each threshold becomes a budget on how much an attacker can do per unit time.
 
 - found the scan, the brute force and the cloud exfiltration in 5 of 5 captures, and the DNS exfiltration in 2 of 5 (3.4 of 7 steps on average)
 - ranked the victim first in all 5
-- added no false findings, on attack captures or on attack-free days
+- raised no false findings on attack-free days
+
+Correlation has a cost, though. In one plaintext capture it also kept an innocent weak signal on the victim: 21 ordinary CDN lookups under `fastly-edge.net`, just over half the DNS limit (the baseline day's busiest host made 13). It was the right machine, so nobody would chase the wrong PC, but it is a false line in the timeline. Lowering the bar for one host pulls in that host's normal noise as well as the attacker's quiet steps.
 
 It still missed the download and C2 (hidden behind a CDN the victim already uses) and the lateral movement (onto a server the victim already uses). Those are the steps where blending in costs the attacker nothing.
 
@@ -136,7 +138,7 @@ pytest -q
 netfor experiment --seeds 5
 ```
 
-The experiment takes about 10 minutes, almost all of it spent generating the 35 captures (about 270 MB in `captures/`, which git ignores). The same seed always gives a byte-identical capture.
+The experiment takes about 10–15 minutes, almost all of it spent generating the 35 captures (about 270 MB in `captures/`, which git ignores). On the same Python version, a seed always gives a byte-identical capture. Across Python versions the random traffic can differ slightly: a run in my Linux sandbox and the run on my Windows laptop (Python 3.14) differed by exactly one finding, the `fastly-edge.net` line above. All numbers in this README come from the laptop run in `results/`.
 
 Analyse any capture, including a real one from Wireshark or tcpdump:
 
